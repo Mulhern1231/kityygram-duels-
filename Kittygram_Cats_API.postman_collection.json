@@ -1,0 +1,704 @@
+{
+  "info": {
+    "name": "Kittygram Cats API",
+    "description": "Коллекция запросов для тестирования API проекта Kittygram Cats",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Аутентификация",
+      "item": [
+        {
+          "name": "1.1 Регистрация пользователя",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/users/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "users", ""]
+            },
+            "description": "Создаёт нового пользователя через Djoser. Выполните этот запрос перед получением JWT-токена, иначе авторизация вернёт ошибку 'No active account found with the given credentials'."
+          }
+        },
+        {
+          "name": "1.2 Получить JWT токен",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.access) {",
+                  "    pm.collectionVariables.set('token', json.access);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/jwt/create/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "jwt", "create", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Кошки",
+      "item": [
+        {
+          "name": "2.1 Получить список всех кошек",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cats/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", ""]
+            }
+          }
+        },
+        {
+          "name": "2.2 Фильтрация кошек по цвету",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cats/?color=Gray",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", ""],
+              "query": [
+                { "key": "color", "value": "Gray" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.3 Поиск кошки по имени",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cats/?search=Мурка",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", ""],
+              "query": [
+                { "key": "search", "value": "Мурка" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.4 Создать кошку",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('cat_id', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Мурка\",\n  \"color\": \"Gray\",\n  \"birth_year\": 2020,\n  \"achievements\": [\n    {\"achievement_name\": \"Чемпион по сну\"}\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cats/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", ""]
+            }
+          }
+        },
+        {
+          "name": "2.5 Получить кошку по ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cats/{{cat_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", "{{cat_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "2.6 Обновить кошку (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"color\": \"Black\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cats/{{cat_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", "{{cat_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "2.7 Удалить кошку",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cats/{{cat_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", "{{cat_id}}", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Достижения",
+      "item": [
+        {
+          "name": "3.1 Получить список достижений",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/achievements/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "achievements", ""]
+            }
+          }
+        },
+        {
+          "name": "3.2 Создать достижение",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"achievement_name\": \"Покоритель диванов\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/achievements/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "achievements", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Пользователи",
+      "item": [
+        {
+          "name": "4.1 Получить список пользователей",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Отрицательные тесты",
+      "item": [
+        {
+          "name": "5.1 Ошибка валидации — неверный год рождения (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Барсик\",\n  \"color\": \"Black\",\n  \"birth_year\": 1800\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cats/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", ""]
+            }
+          }
+        },
+        {
+          "name": "5.2 Создание без токена — доступ запрещён (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Барсик\",\n  \"color\": \"Black\",\n  \"birth_year\": 2020\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cats/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", ""]
+            }
+          }
+        },
+        {
+          "name": "5.3 Редактирование чужой кошки — запрет (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"color\": \"White\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cats/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", "1", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Дуэли",
+      "item": [
+        {
+          "name": "6.1 Подготовка — создать первого кота для дуэли",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('first_cat_id', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Барсик\",\n  \"color\": \"Black\",\n  \"birth_year\": 2021\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cats/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", ""]
+            }
+          }
+        },
+        {
+          "name": "6.2 Подготовка — создать второго кота для дуэли",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('second_cat_id', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Мурзик\",\n  \"color\": \"Ginger\",\n  \"birth_year\": 2022\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cats/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cats", ""]
+            }
+          }
+        },
+        {
+          "name": "6.3 Получить список дуэлей",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/duels/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", ""]
+            },
+            "description": "Список дуэлей. Доступен без авторизации, токен добавлен для удобства общей коллекции."
+          }
+        },
+        {
+          "name": "6.4 Фильтрация дуэлей по статусу",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/duels/?status=active",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", ""],
+              "query": [
+                { "key": "status", "value": "active" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.5 Поиск дуэлей по имени кота или пользователю",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/duels/?search=Барсик",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", ""],
+              "query": [
+                { "key": "search", "value": "Барсик" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.6 Сортировка дуэлей",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/duels/?ordering=-created_at",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", ""],
+              "query": [
+                { "key": "ordering", "value": "-created_at" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.7 Создать дуэль",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('duel_id', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_cat\": {{first_cat_id}},\n  \"second_cat\": {{second_cat_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/duels/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", ""]
+            }
+          }
+        },
+        {
+          "name": "6.8 Получить мои дуэли",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/duels/my/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", "my", ""]
+            }
+          }
+        },
+        {
+          "name": "6.9 Получить дуэль по ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/duels/{{duel_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", "{{duel_id}}", ""]
+            },
+            "description": "Детальная информация о дуэли. Доступна без авторизации, токен добавлен для удобства общей коллекции."
+          }
+        },
+        {
+          "name": "6.10 Обновить дуэль полностью (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_cat\": {{first_cat_id}},\n  \"second_cat\": {{second_cat_id}},\n  \"created_by\": {{user_id}},\n  \"status\": \"active\",\n  \"winner\": null\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/duels/{{duel_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", "{{duel_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "6.11 Обновить дуэль частично (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/duels/{{duel_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", "{{duel_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "6.12 Проголосовать в дуэли",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cat\": {{first_cat_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/duels/{{duel_id}}/vote/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", "{{duel_id}}", "vote", ""]
+            }
+          }
+        },
+        {
+          "name": "6.13 Повторное голосование в дуэли (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cat\": {{second_cat_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/duels/{{duel_id}}/vote/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", "{{duel_id}}", "vote", ""]
+            }
+          }
+        },
+        {
+          "name": "6.14 Завершить дуэль",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/duels/{{duel_id}}/finish/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", "{{duel_id}}", "finish", ""]
+            }
+          }
+        },
+        {
+          "name": "6.15 Удалить дуэль",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/duels/{{duel_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", "{{duel_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "6.16 Ошибка создания дуэли с одним котом (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_cat\": {{first_cat_id}},\n  \"second_cat\": {{first_cat_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/duels/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", ""]
+            }
+          }
+        },
+        {
+          "name": "6.17 Голосование за кота вне дуэли (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cat\": {{cat_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/duels/{{duel_id}}/vote/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "duels", "{{duel_id}}", "vote", ""]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8001",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "course_user",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "StrongPass123",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cat_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "first_cat_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "second_cat_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "duel_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "1",
+      "type": "string"
+    }
+  ]
+}
